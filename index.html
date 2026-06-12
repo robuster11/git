@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>个人笔记</title>
+    <style>
+      :root {
+        --bg: #eef6ff;
+        --panel: #ffffff;
+        --panel-soft: #f7fbff;
+        --blue: #1769e0;
+        --blue-dark: #0f4fb2;
+        --blue-soft: #dcebff;
+        --text: #13213a;
+        --muted: #66748a;
+        --border: #cfe0f7;
+        --danger: #d83a52;
+        --shadow: 0 20px 55px rgba(23, 105, 224, 0.13);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          linear-gradient(180deg, rgba(23, 105, 224, 0.14), rgba(238, 246, 255, 0) 42%),
+          var(--bg);
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0;
+      }
+
+      header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 12px 0 24px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 4vw, 52px);
+        line-height: 1;
+        letter-spacing: 0;
+        color: #0d3679;
+      }
+
+      .subtitle {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .stats {
+        min-width: 132px;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.78);
+        text-align: right;
+        box-shadow: 0 10px 28px rgba(23, 105, 224, 0.08);
+      }
+
+      .stats strong {
+        display: block;
+        color: var(--blue);
+        font-size: 26px;
+        line-height: 1;
+      }
+
+      .stats span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .editor,
+      .notes-panel {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .editor {
+        padding: 18px;
+        position: sticky;
+        top: 18px;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .panel-title h2 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0;
+      }
+
+      .mode {
+        color: var(--blue);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      label {
+        display: block;
+        margin: 14px 0 8px;
+        color: #21324d;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        background: var(--panel-soft);
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+
+      input {
+        height: 46px;
+        padding: 0 13px;
+      }
+
+      textarea {
+        min-height: 240px;
+        resize: vertical;
+        padding: 13px;
+        line-height: 1.55;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(23, 105, 224, 0.13);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .primary,
+      .secondary,
+      .ghost,
+      .danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        border-radius: 8px;
+        padding: 0 14px;
+        font-weight: 800;
+      }
+
+      .primary {
+        flex: 1;
+        color: #fff;
+        background: var(--blue);
+      }
+
+      .primary:hover {
+        background: var(--blue-dark);
+      }
+
+      .secondary,
+      .ghost {
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+
+      .secondary:hover,
+      .ghost:hover {
+        background: #c9ddff;
+      }
+
+      .notes-panel {
+        min-height: 540px;
+        overflow: hidden;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(180deg, #ffffff, #f6faff);
+      }
+
+      .search {
+        max-width: 380px;
+      }
+
+      .notes-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .note-card {
+        display: flex;
+        min-height: 178px;
+        flex-direction: column;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .note-card.active {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 4px rgba(23, 105, 224, 0.12);
+      }
+
+      .note-body {
+        flex: 1;
+        padding: 14px;
+      }
+
+      .note-body h3 {
+        margin: 0 0 9px;
+        font-size: 18px;
+        line-height: 1.25;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .note-body p {
+        display: -webkit-box;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+        overflow: hidden;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
+      }
+
+      .note-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--border);
+        background: #f7fbff;
+      }
+
+      .date {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        min-width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        padding: 0 9px;
+        color: var(--blue);
+        background: var(--blue-soft);
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      .icon-btn:hover {
+        background: #c9ddff;
+      }
+
+      .danger {
+        color: #fff;
+        background: var(--danger);
+      }
+
+      .icon-btn.danger {
+        min-width: 34px;
+        height: 34px;
+      }
+
+      .empty {
+        padding: 70px 18px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .empty strong {
+        display: block;
+        margin-bottom: 8px;
+        color: #173765;
+        font-size: 20px;
+      }
+
+      @media (max-width: 820px) {
+        .app {
+          width: min(100% - 22px, 640px);
+          padding-top: 18px;
+        }
+
+        header {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .stats {
+          text-align: left;
+        }
+
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .editor {
+          position: static;
+        }
+
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .search {
+          max-width: none;
+        }
+
+        .notes-list {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div>
+          <h1>个人笔记</h1>
+          <p class="subtitle">记录想法、待办和灵感，自动保存在本机浏览器。</p>
+        </div>
+        <div class="stats" aria-live="polite">
+          <strong id="noteCount">0</strong>
+          <span>条笔记</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="笔记应用">
+        <form class="editor" id="noteForm">
+          <div class="panel-title">
+            <h2>编辑笔记</h2>
+            <span class="mode" id="formMode">新建</span>
+          </div>
+
+          <label for="titleInput">标题</label>
+          <input id="titleInput" type="text" maxlength="80" placeholder="例如：今天的计划" required>
+
+          <label for="contentInput">内容</label>
+          <textarea id="contentInput" maxlength="4000" placeholder="写下你的笔记..." required></textarea>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="saveBtn">保存笔记</button>
+            <button class="secondary" type="button" id="resetBtn">新建</button>
+          </div>
+        </form>
+
+        <section class="notes-panel">
+          <div class="toolbar">
+            <div class="panel-title">
+              <h2>全部笔记</h2>
+            </div>
+            <input class="search" id="searchInput" type="search" placeholder="搜索标题或内容">
+          </div>
+          <div id="notesList" class="notes-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const storageKey = "personal-blue-notes";
+      const form = document.querySelector("#noteForm");
+      const titleInput = document.querySelector("#titleInput");
+      const contentInput = document.querySelector("#contentInput");
+      const searchInput = document.querySelector("#searchInput");
+      const notesList = document.querySelector("#notesList");
+      const noteCount = document.querySelector("#noteCount");
+      const formMode = document.querySelector("#formMode");
+      const saveBtn = document.querySelector("#saveBtn");
+      const resetBtn = document.querySelector("#resetBtn");
+
+      let notes = loadNotes();
+      let editingId = null;
+      let pendingDeleteId = null;
+
+      function loadNotes() {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey)) || [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistNotes() {
+        localStorage.setItem(storageKey, JSON.stringify(notes));
+      }
+
+      function createId() {
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function formatDate(value) {
+        return new Intl.DateTimeFormat("zh-CN", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date(value));
+      }
+
+      function resetForm() {
+        editingId = null;
+        pendingDeleteId = null;
+        form.reset();
+        formMode.textContent = "新建";
+        saveBtn.textContent = "保存笔记";
+        titleInput.focus();
+        renderNotes();
+      }
+
+      function renderNotes() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const filteredNotes = notes
+          .filter((note) => {
+            const text = `${note.title} ${note.content}`.toLowerCase();
+            return text.includes(keyword);
+          })
+          .sort((a, b) => b.updatedAt - a.updatedAt);
+
+        noteCount.textContent = String(notes.length);
+
+        if (filteredNotes.length === 0) {
+          notesList.innerHTML = `
+            <div class="empty">
+              <strong>${notes.length === 0 ? "还没有笔记" : "没有匹配结果"}</strong>
+              <span>${notes.length === 0 ? "从左侧开始写第一条。" : "换个关键词试试。"}</span>
+            </div>
+          `;
+          return;
+        }
+
+        notesList.innerHTML = filteredNotes.map((note) => `
+          <article class="note-card ${note.id === editingId ? "active" : ""}">
+            <div class="note-body">
+              <h3>${escapeHtml(note.title)}</h3>
+              <p>${escapeHtml(note.content)}</p>
+            </div>
+            <div class="note-footer">
+              <span class="date">${formatDate(note.updatedAt)}</span>
+              <div class="card-actions">
+                <button class="icon-btn" type="button" data-action="edit" data-id="${note.id}" title="编辑" aria-label="编辑 ${escapeHtml(note.title)}">✎</button>
+                <button class="icon-btn danger" type="button" data-action="delete" data-id="${note.id}" title="删除" aria-label="删除 ${escapeHtml(note.title)}">${pendingDeleteId === note.id ? "确认" : "×"}</button>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function escapeHtml(value) {
+        return value
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+
+        if (!title || !content) return;
+
+        if (editingId) {
+          notes = notes.map((note) => note.id === editingId
+            ? { ...note, title, content, updatedAt: Date.now() }
+            : note
+          );
+        } else {
+          notes.push({
+            id: createId(),
+            title,
+            content,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+
+        persistNotes();
+        resetForm();
+      });
+
+      notesList.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+
+        const note = notes.find((item) => item.id === button.dataset.id);
+        if (!note) return;
+
+        if (button.dataset.action === "edit") {
+          pendingDeleteId = null;
+          editingId = note.id;
+          titleInput.value = note.title;
+          contentInput.value = note.content;
+          formMode.textContent = "编辑中";
+          saveBtn.textContent = "更新笔记";
+          titleInput.focus();
+          renderNotes();
+        }
+
+        if (button.dataset.action === "delete") {
+          if (pendingDeleteId !== note.id) {
+            pendingDeleteId = note.id;
+            renderNotes();
+            return;
+          }
+
+          notes = notes.filter((item) => item.id !== note.id);
+          pendingDeleteId = null;
+          if (editingId === note.id) resetForm();
+          persistNotes();
+          renderNotes();
+        }
+      });
+
+      searchInput.addEventListener("input", () => {
+        pendingDeleteId = null;
+        renderNotes();
+      });
+      resetBtn.addEventListener("click", resetForm);
+      renderNotes();
+    </script>
+  </body>
+</html>
